@@ -18,7 +18,7 @@ For each selected bucket the script:
 2. Skips buckets that are already in the target location or are not in the
    source location.
 3. Starts a relocation, or adopts an unfinished relocation that is already
-   running.
+   running. See [Adopting in-progress operations](#adopting-in-progress-operations).
 4. Polls the long-running operation until it finishes.
 5. When the relocation path requires write downtime, submits the final
    synchronization (write-lock) step once the copy is ready.
@@ -133,6 +133,28 @@ python bulk_gcs_relocation.py --project MY_PROJECT --source-location US --target
 | `--verbose` | off | Print skipped buckets and relocation state in addition to progress. |
 | `--output-json` | none | Write per-bucket results as JSON lines to the given path. |
 | `-h`, `--help` | | Show help and exit. |
+
+## Adopting in-progress operations
+
+If a selected bucket already has an unfinished relocation operation, the
+script adopts that operation instead of starting a new one. This is useful
+when a previous run was interrupted, or when a relocation was started outside
+this script.
+
+For each bucket, the script lists existing Cloud Storage operations first. If
+it finds an unfinished relocate operation, it prints
+`adopting BUCKET operation=OPERATION` and continues polling that operation.
+When `--apply` is set, an adopted operation still receives the write-lock
+finalization step once the copy is ready, if that step is required.
+
+A new relocate is not started while another relocate operation on the same
+bucket is unfinished. If Cloud Storage rejects a new relocate because an
+operation already exists, the script adopts the unfinished operation and
+continues.
+
+Soft-delete retention is raised only before a new relocation starts. Adopting
+an operation that is already running does not change the bucket's soft-delete
+policy.
 
 ## Interrupt behavior
 
