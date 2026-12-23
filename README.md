@@ -28,7 +28,7 @@ missing or shorter. That minimum is required for relocations with write
 downtime. Dry-run reports the change and does not update the bucket.
 
 On interrupt (for example Ctrl+C), queued buckets are not started. In-progress
-relocation operations are allowed to finish.
+relocation operations are allowed to finish. See [Interrupt behavior](#interrupt-behavior).
 
 ### GCP tools and APIs
 
@@ -133,6 +133,29 @@ python bulk_gcs_relocation.py --project MY_PROJECT --source-location US --target
 | `--verbose` | off | Print skipped buckets and relocation state in addition to progress. |
 | `--output-json` | none | Write per-bucket results as JSON lines to the given path. |
 | `-h`, `--help` | | Show help and exit. |
+
+## Interrupt behavior
+
+If you interrupt a run with Ctrl+C, or the process receives `SIGTERM`, the
+script does not cancel Cloud Storage relocation operations that have already
+started.
+
+On the first interrupt, the script:
+
+1. Prints `Interrupted. Queued buckets will not start. Waiting for in-progress relocation operations to complete.`
+2. Stops starting buckets that are still queued.
+3. Leaves in-progress workers running until each relocation operation finishes.
+   That includes polling, and the write-lock finalization step when the
+   relocation path requires it.
+4. Writes `--output-json` results if that option was set, prints the usual
+   summary, and exits with status `130`.
+
+Buckets that never started are reported as skipped with reason `interrupted`.
+A second interrupt does not force the remaining workers to stop; the script
+continues waiting for in-progress operations.
+
+An interrupt during bucket listing, before any relocation worker starts, exits
+immediately.
 
 ## Cost warning
 
