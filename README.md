@@ -6,6 +6,19 @@ location matches `--source-location`, and starts a Cloud Storage bucket
 relocation to `--target-location`. Dry-run is the default: it validates each
 move without copying data.
 
+## Table of contents
+
+- [Overview](#overview)
+  - [GCP tools and APIs](#gcp-tools-and-apis)
+- [Requirements](#requirements)
+- [Usage](#usage)
+- [Command-line options](#command-line-options)
+- [Adopting in-progress operations](#adopting-in-progress-operations)
+- [Interrupt behavior](#interrupt-behavior)
+- [Cost warning](#cost-warning)
+  - [Bucket Move Bytes Moved Charges](#bucket-move-bytes-moved-charges)
+  - [Network Data Transfer GCP Inter Region](#network-data-transfer-gcp-inter-region)
+
 ## Overview
 
 This tool is a command-line wrapper around [Cloud Storage bucket relocation](https://cloud.google.com/storage/docs/bucket-relocation/overview).
